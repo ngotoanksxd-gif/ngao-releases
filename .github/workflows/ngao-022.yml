@@ -1,0 +1,24 @@
+name: Publish Ngao 0.2.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ngao-022.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Verify and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/Ngao-0.2.2.rbz?ref=$GITHUB_SHA" --jq .content | base64 -d > Ngao-0.2.2.rbz
+          echo '9aa3fddab28d0b9ee921f936130ea0d86b23fd2efacdece8c1638b97b7072904  Ngao-0.2.2.rbz' | sha256sum -c -
+          unzip -t Ngao-0.2.2.rbz
+          gh release create v0.2.2 Ngao-0.2.2.rbz --target "$GITHUB_SHA" --prerelease --title 'Ngáo 0.2.2 • Bản thử' --notes 'Hiện số phiên bản trong bảng Tag, điền sẵn kho Ngáo khi thiết lập lần đầu và nhắc khởi động lại sau cập nhật. Đã thử mô phỏng, chưa kiểm chứng trên SketchUp 2023. Hãy dùng bản sao model.'
+          gh release view v0.2.2 --json assets --jq '.assets[].name' | grep -Fx Ngao-0.2.2.rbz
