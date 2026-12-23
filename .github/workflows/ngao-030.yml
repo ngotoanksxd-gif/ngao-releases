@@ -1,0 +1,24 @@
+name: Publish Ngao 0.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ngao-030.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Verify and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/Ngao-0.3.0.rbz?ref=$GITHUB_SHA" --jq .content | base64 -d > Ngao-0.3.0.rbz
+          echo 'f935488ecab8d6916c6812a02d1eb0091b4a12adbf304daa869fc5c00185f4cf  Ngao-0.3.0.rbz' | sha256sum -c -
+          unzip -t Ngao-0.3.0.rbz
+          gh release create v0.3.0 Ngao-0.3.0.rbz --target "$GITHUB_SHA" --prerelease --title 'Ngáo 0.3.0 • Bản thử' --notes 'Mở Extensions > Ngáo • Triển khai 0.3.0. Bảng tầng và sơ đồ cắt, trục XY, cây Scene, thuộc tính cấu kiện, giữ Tag cha khi cô lập, hatch nét trên Face chọn. Chưa tự hatch Section Plane hoặc xuất CAD. Đã kiểm thử mô phỏng, chưa chạy trên SketchUp 2023. Dùng bản sao model.'
+          gh release view v0.3.0 --json assets --jq '.assets[].name' | grep -Fx Ngao-0.3.0.rbz
