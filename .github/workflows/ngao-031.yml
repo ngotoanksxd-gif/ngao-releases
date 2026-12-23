@@ -1,0 +1,24 @@
+name: Publish Ngao 0.3.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ngao-031.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Verify and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/Ngao-0.3.1.rbz?ref=$GITHUB_SHA" --jq .content | base64 -d > Ngao-0.3.1.rbz
+          echo 'd49c2b8d16f574eeed22a1afdeceb6d5aa3cfd819d91f971cbac88cdbf9995a7  Ngao-0.3.1.rbz' | sha256sum -c -
+          unzip -t Ngao-0.3.1.rbz
+          gh release create v0.3.1 Ngao-0.3.1.rbz --target "$GITHUB_SHA" --prerelease --title 'Ngáo 0.3.1 • Bản thử' --notes 'Extensions > Ngáo • Triển khai 0.3.1 > 02 Phân loại cấu kiện. Chọn từ danh mục Tag, gán hàng loạt, quét từng đối tượng, lấy mẫu, xem màu Tag và kiểm tra lỗi ở cấp đang mở. Vật liệu kỹ thuật được lưu riêng. Thử trên bản sao model. Đã kiểm tra mô phỏng, chưa xác nhận trên SketchUp 2023.'
+          gh release view v0.3.1 --json assets --jq '.assets[].name' | grep -Fx Ngao-0.3.1.rbz
